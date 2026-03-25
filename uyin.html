@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Market Ninja + Pause</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0b0f1a; --gold: #fbbf24; --red: #f43f5e; --green: #10b981; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: white; margin: 0; overflow: hidden; }
+        
+        #game-view { display: flex; flex-direction: column; height: 100vh; transition: 0.5s; }
+        .stats { display: flex; justify-content: space-around; align-items: center; padding: 15px; background: rgba(0,0,0,0.4); z-index: 10; }
+        
+        /* PAUSE BUTTON */
+        #pause-btn {
+            background: #1e293b; border: 2px solid var(--gold); color: var(--gold);
+            padding: 8px 15px; border-radius: 10px; cursor: pointer; font-weight: 900;
+        }
+
+        #screen { position: relative; flex-grow: 1; }
+        .word-item { 
+            position: absolute; padding: 15px 40px; background: white; color: #000; 
+            border-radius: 50px; font-weight: 900; font-size: 24px; box-shadow: 0 0 20px var(--gold);
+            left: 50%; transform: translateX(-50%);
+        }
+
+        .input-bar { padding: 30px; background: #0f172a; display: flex; justify-content: center; }
+        #answer-input { 
+            width: 80%; max-width: 400px; padding: 18px; border-radius: 50px; border: 4px solid var(--gold);
+            background: #1e293b; color: white; font-size: 22px; font-weight: 900; text-align: center; outline: none;
+        }
+
+        /* PAUSE OVERLAY */
+        #pause-screen {
+            position: fixed; inset: 0; background: rgba(11, 15, 26, 0.8);
+            backdrop-filter: blur(5px); display: none; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 150;
+        }
+
+        /* RESULT SCREEN */
+        #result-screen { 
+            position: fixed; inset: 0; background: #0b0f1a; display: none; 
+            flex-direction: column; align-items: center; justify-content: center; z-index: 200;
+        }
+        .chart-container { 
+            width: 90%; max-width: 600px; height: 300px; border-left: 2px solid #1e293b; 
+            border-bottom: 2px solid #1e293b; position: relative; margin-top: 40px;
+        }
+        #chart-svg { width: 100%; height: 100%; overflow: visible; }
+        .next-btn { 
+            margin-top: 50px; background: var(--gold); padding: 18px 60px; 
+            border-radius: 15px; font-weight: 900; border: none; cursor: pointer; font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="pause-screen">
+    <h1 style="font-size: 60px; color: var(--gold);">PAUSED</h1>
+    <button class="next-btn" onclick="togglePause()">RESUME ▶</button>
+</div>
+
+<div id="game-view">
+    <div class="stats">
+        <div style="color: var(--gold);">PROGRESS: <span id="prog">0</span>/10</div>
+        <button id="pause-btn" onclick="togglePause()">PAUSE ||</button>
+        <div style="color: var(--red);">LIFE: <span id="life">❤❤❤</span></div>
+    </div>
+    <div id="screen"></div>
+    <div class="input-bar"><input type="text" id="answer-input" placeholder="Yozing..." autocomplete="off"></div>
+</div>
+
+<div id="result-screen">
+    <h1 style="color: #94a3b8;">Market Analysis</h1>
+    <div class="chart-container">
+        <svg id="chart-svg">
+            <path id="chart-path" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"></path>
+        </svg>
+    </div>
+    <button class="next-btn" onclick="location.reload()">Next Level</button>
+</div>
+
+<script>
+    const wordList = ["Apple", "Cloud", "Power", "Money", "Smart", "Future", "Planet", "Action", "Energy", "Success"];
+    let idx = 0; let life = 3; let gameActive = true; let isPaused = false;
+    let currentWord = null; let scores = [150]; let startTime; let pauseTimeOffset = 0;
+
+    function spawn() {
+        if (idx >= 10 || !gameActive) return;
+        const el = document.createElement('div');
+        el.className = 'word-item';
+        el.innerText = wordList[idx];
+        el.style.top = "-60px";
+        document.getElementById('screen').appendChild(el);
+        currentWord = { el, text: wordList[idx], top: -60 };
+        startTime = Date.now();
+        pauseTimeOffset = 0;
+    }
+
+    function togglePause() {
+        if (!gameActive) return;
+        isPaused = !isPaused;
+        const pauseScreen = document.getElementById('pause-screen');
+        if (isPaused) {
+            pauseScreen.style.display = 'flex';
+            pauseTimeOffset = Date.now() - startTime; // Qancha vaqt o'tganini saqlaymiz
+        } else {
+            pauseScreen.style.display = 'none';
+            startTime = Date.now() - pauseTimeOffset; // Vaqtni davom ettiramiz
+            document.getElementById('answer-input').focus();
+        }
+    }
+
+    function loop() {
+        if (gameActive && !isPaused && currentWord) {
+            currentWord.top += 0.8; 
+            currentWord.el.style.top = currentWord.top + "px";
+            if (currentWord.top > window.innerHeight - 200) {
+                scores.push(scores[scores.length-1] + 40); 
+                currentWord.el.remove();
+                life--; updateStats();
+                if (life <= 0) return gameOver();
+                idx++; spawn();
+            }
+        }
+        requestAnimationFrame(loop);
+    }
+
+    document.getElementById('answer-input').addEventListener('input', (e) => {
+        if (!currentWord || isPaused) return;
+        if (e.target.value.toLowerCase().trim() === currentWord.text.toLowerCase()) {
+            let timeUsed = (Date.now() - startTime) / 1000;
+            let impact = timeUsed < 2.2 ? -40 : 40; 
+            scores.push(scores[scores.length-1] + impact);
+
+            currentWord.el.remove();
+            currentWord = null;
+            idx++;
+            updateStats();
+            e.target.value = "";
+            if (idx >= 10) finish(); else spawn();
+        }
+    });
+
+    function updateStats() {
+        document.getElementById('prog').innerText = idx;
+        document.getElementById('life').innerText = "❤".repeat(Math.max(0, life));
+    }
+
+    function finish() {
+        gameActive = false;
+        document.getElementById('game-view').style.display = "none";
+        document.getElementById('result-screen').style.display = "flex";
+        
+        const path = document.getElementById('chart-path');
+        const svg = document.getElementById('chart-svg');
+        const w = svg.clientWidth;
+        let d = `M 0 ${scores[0]} `;
+        
+        scores.forEach((s, i) => {
+            let x = (w / (scores.length - 1)) * i;
+            let y = Math.max(10, Math.min(290, s));
+            d += `L ${x} ${y} `;
+            let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", x); circle.setAttribute("cy", y); circle.setAttribute("r", 6);
+            circle.setAttribute("fill", "#0b0f1a"); circle.setAttribute("stroke", "#f43f5e");
+            circle.setAttribute("stroke-width", "3");
+            svg.appendChild(circle);
+        });
+        path.setAttribute("d", d);
+    }
+
+    function gameOver() {
+        gameActive = false;
+        document.getElementById('game-view').style.opacity = "0";
+        setTimeout(() => location.reload(), 600);
+    }
+
+    spawn(); loop();
+</script>
+</body>
+</html>

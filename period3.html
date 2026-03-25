@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Master | Galaxy Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #010409; --card: #0d1117; --galaxy: #7928ca; --gold: #ff0080; --text: #f0f6fc; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 50px; }
+        
+        .header { 
+            position: sticky; top: 0; background: rgba(1, 4, 9, 0.95); 
+            backdrop-filter: blur(20px); padding: 25px; border-bottom: 2px solid var(--galaxy); 
+            z-index: 1000; text-align: center;
+        }
+        h1 { margin: 0; font-size: 30px; font-weight: 900; background: linear-gradient(to right, #7928ca, #ff0080); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .search-container { margin-top: 20px; }
+        .search-box { 
+            width: 100%; max-width: 600px; background: #161b22; border: 1px solid #30363d; 
+            border-radius: 50px; padding: 15px 25px; color: white; font-size: 16px; outline: none; 
+            transition: 0.3s;
+        }
+        .search-box:focus { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 0, 128, 0.2); }
+
+        .container { max-width: 1300px; margin: 0 auto; padding: 20px; }
+        .category-title { 
+            font-size: 22px; font-weight: 900; color: #fff; margin: 40px 0 20px; 
+            display: flex; align-items: center; gap: 15px; border-left: 5px solid var(--gold); padding-left: 15px;
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+        
+        .word-card { 
+            background: var(--card); border: 1px solid #30363d; padding: 20px; 
+            border-radius: 15px; position: relative; transition: 0.3s;
+        }
+        .word-card:hover { border-color: var(--galaxy); transform: translateY(-5px); background: #161b22; }
+
+        .info .en { font-size: 20px; font-weight: 800; color: #fff; display: block; }
+        .info .uz { font-size: 14px; color: var(--gold); font-weight: 600; margin: 3px 0; }
+        .info .def { font-size: 12px; color: #8b949e; line-height: 1.4; }
+
+        .btn-audio { 
+            position: absolute; right: 15px; top: 15px; background: rgba(121, 40, 202, 0.1); 
+            border: none; color: #fff; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px;
+        }
+        .btn-audio:hover { background: var(--galaxy); }
+
+        #noResult { text-align: center; padding: 100px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>UNIVERSAL ENGLISH DICTIONARY</h1>
+    <div class="search-container">
+        <input type="text" id="search" class="search-box" placeholder="Meva, Koinot, IT yoki Psixologiya..." oninput="filterAll()">
+    </div>
+</div>
+
+<div class="container">
+    <div id="noResult">Bunday so'z topilmadi! 🛸</div>
+    <div id="mainContent"></div>
+</div>
+
+<script>
+    const library = [
+        {
+            title: "🌌 Astronomy (Koinot)",
+            words: [
+                {e: "Galaxy", u: "Galaktika", d: "A system of stars, gas, and dust held together by gravity."},
+                {e: "Black Hole", u: "Qora tuynuk", d: "A region where gravity is so strong nothing can escape."},
+                {e: "Quasar", u: "Kvazar", d: "The most luminous object in the universe."},
+                {e: "Singularity", u: "Singulyarlik", d: "The center of a black hole where density is infinite."},
+                {e: "Supernova", u: "O'ta yangi yulduz", d: "A star that explodes with incredible brightness."},
+                {e: "Cosmology", u: "Kosmologiya", d: "The study of the origin and evolution of the universe."},
+                {e: "Interstellar", u: "Yulduzlararo", d: "Occurring between the stars."}
+            ]
+        },
+        {
+            title: "🧠 Psychology & Mind (Psixologiya)",
+            words: [
+                {e: "Consciousness", u: "Ong", d: "The state of being aware of one's surroundings."},
+                {e: "Cognition", u: "Bilish jarayoni", d: "Mental action or process of acquiring knowledge."},
+                {e: "Subconscious", u: "Ong osti", d: "Part of the mind you aren't fully aware of."},
+                {e: "Introvert", u: "O'ziga yopiq inson", d: "A person who gains energy from being alone."},
+                {e: "Empathy", u: "Hamdardlik", d: "Ability to understand and share feelings of others."},
+                {e: "Perception", u: "Idrok", d: "Way of regarding or interpreting something."},
+                {e: "Intuition", u: "Ichki sezgi", d: "Ability to understand something instinctively."}
+            ]
+        },
+        {
+            title: "📈 Business & Economics (Iqtisod)",
+            words: [
+                {e: "Inflation", u: "Inflatsiya", d: "Increase in prices and fall in money value."},
+                {e: "Investment", u: "Investitsiya", d: "Putting money into something for profit."},
+                {e: "Monopoly", u: "Monopoliya", d: "Exclusive control of a service or product."},
+                {e: "Assets", u: "Aktivlar", d: "Property owned by a person or company."},
+                {e: "Liability", u: "Majburiyat", d: "State of being responsible for something, especially debt."}
+            ]
+        },
+        {
+            title: "💻 Technology & AI (Texnika)",
+            words: [
+                {e: "Algorithm", u: "Algoritm", d: "Set of rules to be followed in calculations."},
+                {e: "Blockchain", u: "Blokcheyn", d: "Digital ledger of transactions."},
+                {e: "Artificial Intelligence", u: "Sun'iy intellekt", d: "Simulated human intelligence in machines."},
+                {e: "Quantum Computing", u: "Kvant hisoblash", d: "Computers based on quantum theory."},
+                {e: "Cybersecurity", u: "Kiberxavfsizlik", d: "Protection of computer systems from theft."}
+            ]
+        },
+        {
+            title: "💎 Advanced Adjectives (Sifatlar)",
+            words: [
+                {e: "Inevitable", u: "Muqarrar", d: "Certain to happen; unavoidable."},
+                {e: "Authentic", u: "Haqiqiy/Asl", d: "Of undisputed origin; genuine."},
+                {e: "Versatile", u: "Ko'p qirrali", d: "Able to adapt to many different functions."},
+                {e: "Diligent", u: "Tirishqoq", d: "Showing care and effort in work."},
+                {e: "Sophisticated", u: "Murakkab", d: "Developed to a high degree of complexity."},
+                {e: "Obsolete", u: "Eskirgan", d: "No longer produced or used; out of date."}
+            ]
+        },
+        {
+            title: "🍎 Basic: Fruits & Everyday",
+            words: [
+                {e: "Apple", u: "Olma", d: "A common round fruit."},
+                {e: "Banana", u: "Banan", d: "A long yellow fruit."},
+                {e: "Pomegranate", u: "Anor", d: "Fruit with many red seeds."},
+                {e: "Success", u: "Muvaffaqiyat", d: "Achieving an aim or purpose."},
+                {e: "Opportunity", u: "Imkoniyat", d: "A set of circumstances that makes it possible."}
+            ]
+        }
+    ];
+
+    const mainContent = document.getElementById('mainContent');
+
+    function render(filterText = "") {
+        mainContent.innerHTML = "";
+        let foundAny = false;
+        library.forEach(cat => {
+            const filteredWords = cat.words.filter(w => 
+                w.e.toLowerCase().includes(filterText) || 
+                w.u.toLowerCase().includes(filterText)
+            );
+
+            if (filteredWords.length > 0) {
+                foundAny = true;
+                const section = document.createElement('div');
+                section.innerHTML = `
+                    <div class="category-title">${cat.title}</div>
+                    <div class="grid">
+                        ${filteredWords.map(w => `
+                            <div class="word-card">
+                                <div class="info">
+                                    <span class="en">${w.en || w.e}</span>
+                                    <span class="uz">${w.uz || w.u}</span>
+                                    <div class="def">${w.def || w.d}</div>
+                                </div>
+                                <button class="btn-audio" onclick="play('${w.en || w.e}')">🔊</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                mainContent.appendChild(section);
+            }
+        });
+        document.getElementById('noResult').style.display = foundAny ? "none" : "block";
+    }
+
+    function filterAll() { 
+        render(document.getElementById('search').value.toLowerCase().trim()); 
+    }
+
+    function play(txt) { 
+        window.speechSynthesis.cancel(); 
+        const msg = new SpeechSynthesisUtterance(txt); 
+        msg.lang = 'en-US'; msg.rate = 0.75; 
+        window.speechSynthesis.speak(msg); 
+    }
+
+    window.onload = () => render();
+</script>
+</body>
+</html>

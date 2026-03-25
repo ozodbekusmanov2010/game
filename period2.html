@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intermediate Dictionary | 600+ Words</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #020617; --card: #0f172a; --neon: #38bdf8; --accent: #f472b6; --text: #f8fafc; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 50px; }
+        .header { position: sticky; top: 0; background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(15px); padding: 25px; border-bottom: 1px solid #1e293b; z-index: 1000; text-align: center; }
+        .search-box { width: 100%; max-width: 550px; background: var(--card); border: 2px solid #334155; border-radius: 50px; padding: 15px 25px; color: white; font-size: 16px; outline: none; }
+        .category-section { max-width: 1200px; margin: 40px auto 10px; padding: 0 20px; }
+        .category-title { font-size: 20px; font-weight: 900; color: var(--neon); text-transform: uppercase; letter-spacing: 2px; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-left: 5px solid var(--accent); padding-left: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+        .word-card { background: var(--card); border: 1px solid #1e293b; padding: 18px; border-radius: 20px; display: flex; align-items: center; justify-content: space-between; transition: 0.3s; }
+        .word-card:hover { border-color: var(--neon); transform: translateY(-3px); }
+        .info .en { font-size: 20px; font-weight: 800; display: block; color: #fff; }
+        .info .uz { font-size: 14px; color: #94a3b8; font-weight: 500; margin-top: 3px; }
+        .btn-audio { background: rgba(56, 189, 248, 0.1); border: none; color: var(--neon); width: 45px; height: 45px; border-radius: 12px; cursor: pointer; font-size: 20px; }
+        #noResult { text-align: center; padding: 50px; color: #f43f5e; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1 style="margin:0 0 15px; font-size: 28px; color:white;">INTERMEDIATE <span style="color:var(--neon)">LEVEL</span></h1>
+    <input type="text" id="search" class="search-box" placeholder="Harakatlar, hissiyotlar yoki sifatlarni qidirish..." oninput="filterAll()">
+</div>
+
+<div id="noResult">Bunday so'z topilmadi! ❌</div>
+<div id="mainContent"></div>
+
+<script>
+    const library = [
+        {
+            title: "⚡ Muhim Harakatlar (Common Verbs)",
+            words: [
+                {e: "Achieve", u: "Erishmoq"}, {e: "Believe", u: "Ishonmoq"}, {e: "Improve", u: "Yaxshilamoq"}, {e: "Decide", u: "Qaror qilmoq"},
+                {e: "Understand", u: "Tushunmoq"}, {e: "Explain", u: "Tushuntirmoq"}, {e: "Imagine", u: "Tasavvur qilmoq"}, {e: "Remember", u: "Eslab qolmoq"},
+                {e: "Forget", u: "Unitmoq"}, {e: "Suggest", u: "Taklif qilmoq"}, {e: "Expect", u: "Kutmoq (umid qilmoq)"}, {e: "Develop", u: "Rivojlantirmoq"},
+                {e: "Prepare", u: "Tayyorlanmoq"}, {e: "Protect", u: "Himoya qilmoq"}, {e: "Receive", u: "Qabul qilmoq"}, {e: "Search", u: "Qidirmoq"}
+            ]
+        },
+        {
+            title: "😊 Hissiyotlar va Xarakter (Emotions & Character)",
+            words: [
+                {e: "Confident", u: "O'ziga ishongan"}, {e: "Generous", u: "Saxiy"}, {e: "Honest", u: "Rostgo'y"}, {e: "Nervous", u: "Hayajonlangan"},
+                {e: "Patient", u: "Sabrli"}, {e: "Stubborn", u: "O'jar"}, {e: "Creative", u: "Ijodkor"}, {e: "Ambitious", u: "Maqsadga intiluvchan"},
+                {e: "Cheerful", u: "Ruhlanuvchi/Xursand"}, {e: "Curious", u: "Qiziquvchan"}, {e: "Friendly", u: "Inoq/Do'stona"}, {e: "Polite", u: "Xushmuomala"}
+            ]
+        },
+        {
+            title: "💼 Ish va Ta'lim (Work & Education)",
+            words: [
+                {e: "Experience", u: "Tajriba"}, {e: "Knowledge", u: "Bilim"}, {e: "Goal", u: "Maqsad"}, {e: "Success", u: "Muvaffaqiyat"},
+                {e: "Failure", u: "Omadsizlik"}, {e: "Salary", u: "Oylik maosh"}, {e: "Colleague", u: "Hamkasb"}, {e: "Opportunity", u: "Imkoniyat"},
+                {e: "Challenge", u: "Qiyinchilik/Chaqiriq"}, {e: "Subject", u: "Fan/Mavzu"}, {e: "Degree", u: "Daraja/Diplom"}, {e: "Skills", u: "Ko'nikmalar"}
+            ]
+        },
+        {
+            title: "🌍 Jamiyat va Atrof-muhit (Society & Environment)",
+            words: [
+                {e: "Government", u: "Hukumat"}, {e: "Society", u: "Jamiyat"}, {e: "Pollution", u: "Ifloslanish"}, {e: "Nature", u: "Tabiat"},
+                {e: "Global", u: "Umumjahon"}, {e: "Solution", u: "Yechim"}, {e: "Problem", u: "Muammo"}, {e: "History", u: "Tarix"},
+                {e: "Culture", u: "Madaniyat"}, {e: "Tradition", u: "Urfdodat"}, {e: "Economy", u: "Iqtisodiyot"}, {e: "Population", u: "Aholi"}
+            ]
+        },
+        {
+            title: "📏 Sifat va Miqdor (Quality & Quantity)",
+            words: [
+                {e: "Significant", u: "Muhim/Katta ahamiyatli"}, {e: "Necessary", u: "Zarur"}, {e: "Possible", u: "Iloji bor"}, {e: "Impossible", u: "Iloji yo'q"},
+                {e: "Modern", u: "Zamonaviy"}, {e: "Ancient", u: "Qadimiy"}, {e: "Simple", u: "Oddiy"}, {e: "Complex", u: "Murakkab"},
+                {e: "Frequent", u: "Tez-tez"}, {e: "Rare", u: "Nodir/Kamdan-kam"}, {e: "Huge", u: "Ulkan"}, {e: "Tiny", u: "Juda kichik"}
+            ]
+        }
+    ];
+
+    const mainContent = document.getElementById('mainContent');
+
+    function render(filterText = "") {
+        mainContent.innerHTML = "";
+        let foundAny = false;
+        library.forEach(cat => {
+            const filteredWords = cat.words.filter(w => w.e.toLowerCase().includes(filterText) || w.u.toLowerCase().includes(filterText));
+            if (filteredWords.length > 0) {
+                foundAny = true;
+                const section = document.createElement('div');
+                section.className = 'category-section';
+                section.innerHTML = `<div class="category-title">${cat.title}</div><div class="grid">${filteredWords.map(w => `<div class="word-card"><div class="info"><span class="en">${w.e}</span><span class="uz">${w.u}</span></div><button class="btn-audio" onclick="play('${w.e}')">🔊</button></div>`).join('')}</div>`;
+                mainContent.appendChild(section);
+            }
+        });
+        document.getElementById('noResult').style.display = foundAny ? "none" : "block";
+    }
+
+    function filterAll() { render(document.getElementById('search').value.toLowerCase().trim()); }
+    function play(txt) { window.speechSynthesis.cancel(); const msg = new SpeechSynthesisUtterance(txt); msg.lang = 'en-US'; msg.rate = 0.85; window.speechSynthesis.speak(msg); }
+    window.onload = () => render();
+</script>
+</body>
+</html>

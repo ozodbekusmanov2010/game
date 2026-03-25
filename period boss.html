@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI English Academy | Bosh Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --card: #0f172a;
+            --school: #38bdf8;
+            --easy: #4ade80;
+            --medium: #818cf8;
+            --hard: #f59e0b;
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: white;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            font-size: 42px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: -2px;
+        }
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 40px;
+            font-size: 18px;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .level-card {
+            background: var(--card);
+            border-radius: 30px;
+            padding: 30px;
+            border: 1px solid #1e293b;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .level-card:hover {
+            transform: translateY(-10px);
+            border-color: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        /* Darajalar ranglari */
+        .school { border-bottom: 6px solid var(--school); }
+        .easy { border-bottom: 6px solid var(--easy); }
+        .medium { border-bottom: 6px solid var(--medium); }
+        .hard { border-bottom: 6px solid var(--hard); }
+
+        .icon { font-size: 40px; margin-bottom: 15px; display: block; }
+        .lvl-name { font-size: 20px; font-weight: 800; margin-bottom: 10px; display: block; }
+        .lvl-desc { font-size: 13px; color: #64748b; line-height: 1.5; }
+
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* --- ORQAGA QAYTISH TUGMASI (Floating) --- */
+        .back-to-home {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #fff;
+            color: #000;
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            z-index: 1000;
+        }
+        .back-to-home:hover {
+            transform: scale(1.1);
+            background: var(--hard);
+            color: #fff;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>WELCOME TO ACADEMY</h1>
+    <p class="subtitle">O'zingizga mos darajani tanlang va o'rganishni boshlang</p>
+
+    <div class="menu-grid">
+        <a href="./perionmaktab.html" class="level-card school">
+            <span class="badge" style="color: var(--school)">SCHOOL</span>
+            <span class="icon">🎒</span>
+            <span class="lvl-name">SCHOOL MODE</span>
+            <span class="lvl-desc">1-11 sinf darsliklari asosida tayyorlangan lug'at.</span>
+        </a>
+
+        <a href="./period1.html" class="level-card easy">
+            <span class="badge" style="color: var(--easy)">NEWBIE</span>
+            <span class="icon">🌱</span>
+            <span class="lvl-name">LEVEL 1: EASY</span>
+            <span class="lvl-desc">Eng oson 50 ta so'z. Harflar va kundalik buyumlar.</span>
+        </a>
+
+        <a href="./period2.html" class="level-card medium">
+            <span class="badge" style="color: var(--medium)">LEARNER</span>
+            <span class="icon">🚀</span>
+            <span class="lvl-name">LEVEL 2: MEDIUM</span>
+            <span class="lvl-desc">2-3 ta so'zdan iborat iboralar va oddiy gaplar.</span>
+        </a>
+
+        <a href="./period3.html" class="level-card hard">
+            <span class="badge" style="color: var(--hard)">EXPERT</span>
+            <span class="icon">🎓</span>
+            <span class="lvl-name">LEVEL 3: EXPERT</span>
+            <span class="lvl-desc">IELTS darajasidagi murakkab va akademik gaplar.</span>
+        </a>
+    </div>
+
+    <p style="margin-top: 50px; color: #475569; font-size: 12px;">© 2026 AI English Learning Platform</p>
+</div>
+
+<a href="javascript:void(0);" onclick="window.history.back();" class="back-to-home">
+    🏠 ORQAGA QAYTISH
+</a>
+
+</body>
+</html>

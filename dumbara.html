@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Super Jam Station - 80% Volume</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #020617; --gold: #f59e0b; --red: #ef4444; --green: #10b981; }
+        body {
+            margin: 0; background: var(--bg); font-family: 'Outfit', sans-serif;
+            color: white; padding: 15px; overflow-y: auto; touch-action: none;
+        }
+        .header { text-align: center; margin-bottom: 20px; }
+        .header h1 { margin: 0; font-size: 26px; color: var(--gold); }
+        
+        .instruments-container { display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px; }
+        
+        /* Tugmalar dizayni */
+        .pad {
+            border-radius: 15px; border: 4px solid #1e293b; color: white;
+            cursor: pointer; transition: 0.05s; display: flex; 
+            flex-direction: column; align-items: center; justify-content: center;
+            font-weight: 900; background: #111827; box-shadow: 0 5px 0 #000;
+        }
+        .pad:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; border-color: var(--gold); }
+        
+        /* Gridlar */
+        .drum-set { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; background: #0b0f1a; border-radius: 20px; }
+        .extra-section { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        
+        .kick { border-color: var(--red); height: 85px; }
+        .tis { border-color: var(--gold); height: 85px; }
+        .doira { border-color: #f97316; height: 80px; background: #1c1917; }
+        .dombra { border-color: #854d0e; height: 80px; background: #451a03; } /* Do'mbra */
+        .piano { background: #f8fafc; color: #000; height: 70px; font-size: 18px; }
+
+        /* Playlist */
+        .playlist { background: #0b0f1a; border-radius: 20px; padding: 15px; border: 1px solid #1e293b; max-height: 35vh; overflow-y: auto; }
+        .track { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 14px; }
+        .track-active { background: #1e293b; border: 1px solid var(--gold); border-radius: 10px; }
+        .stop-btn { width: 100%; margin-top: 20px; background: var(--red); color: white; border: none; padding: 15px; border-radius: 50px; font-weight: 900; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>SUPER JAM 80%</h1>
+        <div id="status" style="font-size: 12px; color: #64748b;">ASBOBLAR OVOZI: 80%</div>
+    </div>
+
+    <div class="instruments-container">
+        <div class="drum-set">
+            <div class="pad kick" onclick="play(0.8, 'dup')">🥁<br>DUP</div>
+            <div class="pad tis" onclick="play(0.8, 'tis')">✨<br>TIS</div>
+            <div class="pad" style="border-color:#3b82f6" onclick="play(0.8, 'tak')">🎯<br>TAK</div>
+            <div class="pad dombra" onclick="play(0.8, 'chert')">🎸<br>CHERT</div> <div class="pad dombra" onclick="play(0.8, 'vong')">🎸<br>VONG</div> <div class="pad" style="border-color:#a855f7" onclick="play(0.8, 'crash')">💥<br>CRASH</div>
+        </div>
+        
+        <div class="extra-section">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="pad doira" onclick="play(0.8, 'bum')">🪘<br>BUM</div>
+                <div class="pad doira" onclick="play(0.8, 'bak')">🪘<br>BAK</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">
+                <div class="pad piano" onclick="play(0.8, 'c4')">C</div>
+                <div class="pad piano" onclick="play(0.8, 'e4')">E</div>
+                <div class="pad piano" onclick="play(0.8, 'g4')">G</div>
+                <div class="pad piano" onclick="play(0.8, 'b4')">B</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="playlist" id="playlist"></div>
+    <button id="stopBtn" class="stop-btn" style="display:none" onclick="stopMusic()">STOP MUSIC ⏹</button>
+
+<script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let musicInterval = null;
+    const notes = { c4: 261.63, e4: 329.63, g4: 392.00, b4: 493.88 };
+
+    function play(vol, type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(vol, now); // Ovoz balandligi 80% (0.8)
+
+        let osc = audioCtx.createOscillator();
+
+        if(type === 'dup') {
+            osc.frequency.setValueAtTime(100, now);
+            osc.frequency.exponentialRampToValueAtTime(0.01, now + 0.5);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        } else if(type === 'tis') {
+            const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            const noise = audioCtx.createBufferSource(); noise.buffer = buffer;
+            const filter = audioCtx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = 7000;
+            gain.gain.setValueAtTime(vol * 0.4, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+            noise.start(); return;
+        } else if(type === 'chert') { // Do'mbra chertish
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(146.83, now); // Re notasi
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        } else if(type === 'vong') { // Do'mbra jaranglashi
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(110, now); // La notasi
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+        } else if(type === 'bum') {
+            osc.frequency.setValueAtTime(150, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+        } else if(type === 'bak') {
+            osc.frequency.setValueAtTime(450, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        } else if(notes[type]) {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[type], now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 1.0);
+        } else {
+            osc.frequency.setValueAtTime(300, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        }
+
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(now + 1);
+    }
+
+    const tracks = [
+        { id: 1, name: "Uzbek Classic Beat", bpm: 95 },
+        { id: 2, name: "Hip-Hop Street", bpm: 90 },
+        { id: 3, name: "House Night", bpm: 125 },
+        { id: 4, name: "Techno Power", bpm: 130 },
+        { id: 5, name: "Lofi Study", bpm: 75 },
+        { id: 6, name: "Rock Ballad", bpm: 85 },
+        { id: 7, name: "Arabic Night", bpm: 105 },
+        { id: 8, name: "Funk Groove", bpm: 115 },
+        { id: 9, name: "Hard Trap", bpm: 140 },
+        { id: 10, name: "Cyber Synth", bpm: 126 },
+        { id: 11, name: "Reggae Sun", bpm: 88 },
+        { id: 12, name: "Pop Dance", bpm: 118 },
+        { id: 13, name: "Doira Jam", bpm: 110 },
+        { id: 14, name: "Jazz Mood", bpm: 135 },
+        { id: 15, name: "Fast Brazilian", bpm: 145 }
+    ];
+
+    const playlist = document.getElementById('playlist');
+    tracks.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'track';
+        div.id = `t-${t.id}`;
+        div.innerHTML = `<span>${t.id}. ${t.name}</span> <span>▶</span>`;
+        div.onclick = () => playMusic(t);
+        playlist.appendChild(div);
+    });
+
+    function playMusic(track) {
+        stopMusic();
+        document.getElementById('stopBtn').style.display = 'block';
+        document.getElementById(`t-${track.id}`).classList.add('track-active');
+        const step = (60 / track.bpm) * 1000;
+        
+        musicInterval = setInterval(() => {
+            // Orqa fondagi ritm asboblardan pastroq ovozda (0.4) chalinadi
+            play(0.3, 'dup'); 
+            setTimeout(() => play(0.1, 'tis'), step/2);
+        }, step);
+    }
+
+    function stopMusic() {
+        clearInterval(musicInterval);
+        document.getElementById('stopBtn').style.display = 'none';
+        document.querySelectorAll('.track').forEach(i => i.classList.remove('track-active'));
+    }
+</script>
+</body>
+</html>

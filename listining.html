@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy English | Level 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --pro-blue: #1e293b; --neon: #4ade80; --text: #f8fafc; }
+        body { font-family: 'Outfit', sans-serif; background: var(--pro-blue); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .pro-card { background: #0f172a; border-radius: 40px; padding: 45px; width: 95%; max-width: 600px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); text-align: center; border: 1px solid #334155; position: relative; }
+        .pro-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, #4ade80, #2dd4bf); }
+        .badge { background: #334155; color: var(--neon); padding: 8px 20px; border-radius: 50px; font-size: 12px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 28px; margin-bottom: 30px; letter-spacing: -1px; }
+        .btn-speak { background: var(--neon); color: var(--pro-blue); border: none; width: 90px; height: 90px; border-radius: 50%; font-size: 35px; cursor: pointer; transition: 0.4s; margin-bottom: 30px; box-shadow: 0 0 30px rgba(74, 222, 128, 0.3); }
+        .btn-speak:hover { transform: translateY(-5px); box-shadow: 0 0 50px rgba(74, 222, 128, 0.5); }
+        .input-advanced { width: 100%; background: transparent; border: 2px solid #334155; border-radius: 20px; padding: 20px; color: white; font-size: 22px; text-align: center; outline: none; transition: 0.3s; margin-bottom: 20px; font-weight: bold; }
+        .input-advanced:focus { border-color: var(--neon); box-shadow: 0 0 15px rgba(74, 222, 128, 0.2); }
+        .btn-verify { background: white; color: var(--pro-blue); border: none; padding: 18px; border-radius: 20px; font-size: 18px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; }
+        .btn-verify:hover { background: var(--neon); color: white; }
+        #status-msg { margin-top: 25px; font-size: 18px; font-weight: 500; min-height: 28px; }
+        .stats-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; border-top: 1px solid #334155; padding-top: 20px; color: #94a3b8; font-size: 14px; }
+        .p-bar-bg { width: 100px; height: 6px; background: #334155; border-radius: 10px; overflow: hidden; }
+        .p-bar-fill { height: 100%; background: var(--neon); width: 0%; transition: 0.5s; }
+    </style>
+</head>
+<body>
+<div class="pro-card">
+    <div class="badge">Elementary Level</div>
+    <h1>Eshiting va So'zni Yozing</h1>
+    <button class="btn-speak" onclick="listenAI()">🔊</button>
+    <input type="text" id="answerInp" class="input-advanced" placeholder="So'zni yozing..." autocomplete="off">
+    <button class="btn-verify" onclick="check()">TEKSHIRISH</button>
+    <div id="status-msg"></div>
+    <div class="stats-footer">
+        <div>Progress: <span id="qIdx">1</span>/50</div>
+        <div class="p-bar-bg"><div id="pFill" class="p-bar-fill"></div></div>
+    </div>
+</div>
+<script>
+    const words = ["Cat", "Dog", "Sun", "Boy", "Girl", "Apple", "Red", "Blue", "One", "Two", "Pen", "Book", "Milk", "Dad", "Mom", "Fish", "Bird", "Cake", "Ball", "Car", "Tree", "Star", "Egg", "Tea", "Hot", "Cold", "Big", "Fast", "Box", "Key", "Door", "Hand", "Nose", "Eye", "Ear", "Foot", "Hat", "Goat", "Frog", "Duck", "Rain", "Snow", "Wind", "Fire", "Home", "Love", "Good", "Bed", "Ship", "King"];
+    let currentQ = 0;
+    function listenAI() {
+        window.speechSynthesis.cancel();
+        const speech = new SpeechSynthesisUtterance(words[currentQ]);
+        speech.lang = 'en-US';
+        speech.rate = 0.75;
+        window.speechSynthesis.speak(speech);
+    }
+    function check() {
+        const userVal = document.getElementById('answerInp').value.trim().toLowerCase();
+        if (userVal === words[currentQ].toLowerCase()) {
+            document.getElementById('status-msg').innerHTML = "<span style='color:var(--neon)'>To'g'ri! ✅</span>";
+            setTimeout(nextQ, 1000);
+        } else {
+            document.getElementById('status-msg').innerHTML = "<span style='color:#fb7185'>Xato! 🔄</span>";
+            listenAI();
+        }
+    }
+    function nextQ() {
+        if (currentQ < words.length - 1) {
+            currentQ++;
+            document.getElementById('answerInp').value = "";
+            document.getElementById('status-msg').innerText = "";
+            document.getElementById('qIdx').innerText = currentQ + 1;
+            document.getElementById('pFill').style.width = ((currentQ / words.length) * 100) + "%";
+            listenAI();
+        } else {
+            document.querySelector('.pro-card').innerHTML = "<h1>TAMOM! 🏆</h1><button class='btn-verify' onclick='location.reload()'>Boshidan boshlash</button>";
+        }
+    }
+    window.onload = () => { setTimeout(listenAI, 500); };
+</script>
+</body>
+</html>

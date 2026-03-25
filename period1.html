@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mega Dictionary | 1500+ Words</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #020617; --card: #0f172a; --neon: #818cf8; --fruit: #4ade80; --text: #f8fafc; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 50px; }
+        .header { position: sticky; top: 0; background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(15px); padding: 25px; border-bottom: 1px solid #1e293b; z-index: 1000; text-align: center; }
+        .search-box { width: 100%; max-width: 500px; background: var(--card); border: 2px solid #334155; border-radius: 50px; padding: 15px 25px; color: white; font-size: 16px; outline: none; }
+        .category-section { max-width: 1200px; margin: 40px auto 10px; padding: 0 20px; }
+        .category-title { font-size: 20px; font-weight: 900; color: var(--fruit); text-transform: uppercase; letter-spacing: 2px; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-left: 5px solid var(--fruit); padding-left: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .word-card { background: var(--card); border: 1px solid #1e293b; padding: 18px; border-radius: 20px; display: flex; align-items: center; justify-content: space-between; transition: 0.3s; }
+        .word-card:hover { border-color: var(--neon); transform: translateY(-3px); }
+        .info .en { font-size: 20px; font-weight: 800; display: block; color: #fff; }
+        .info .uz { font-size: 14px; color: #94a3b8; font-weight: 500; margin-top: 3px; }
+        .btn-audio { background: rgba(129, 140, 248, 0.1); border: none; color: var(--neon); width: 45px; height: 45px; border-radius: 12px; cursor: pointer; font-size: 20px; }
+        #noResult { text-align: center; padding: 50px; color: #f43f5e; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1 style="margin:0 0 15px; font-size: 28px; color:var(--neon);">MEGA DICTIONARY PRO</h1>
+    <input type="text" id="search" class="search-box" placeholder="Meva, transport, tana a'zosi, kiyim..." oninput="filterAll()">
+</div>
+
+<div id="noResult">Bunday so'z topilmadi! ❌</div>
+<div id="mainContent"></div>
+
+<script>
+    const library = [
+        {
+            title: "🍎 Mevalar & Sabzavotlar",
+            words: [
+                {e: "Apple", u: "Olma"}, {e: "Apricot", u: "O'rik"}, {e: "Banana", u: "Banan"}, {e: "Cherry", u: "Gilos"},
+                {e: "Date", u: "Xurmo"}, {e: "Fig", u: "Anjir"}, {e: "Grape", u: "Uzum"}, {e: "Lemon", u: "Limon"},
+                {e: "Mango", u: "Mango"}, {e: "Melon", u: "Qovun"}, {e: "Orange", u: "Apelsin"}, {e: "Peach", u: "Shaftoli"},
+                {e: "Pear", u: "Nok"}, {e: "Pineapple", u: "Ananas"}, {e: "Pomegranate", u: "Anor"}, {e: "Quince", u: "Behi"},
+                {e: "Watermelon", u: "Tarvuz"}, {e: "Potato", u: "Kartoshka"}, {e: "Onion", u: "Piyoz"}, {e: "Cucumber", u: "Bodring"}
+            ]
+        },
+        {
+            title: "🚌 Transport & Sayohat",
+            words: [
+                {e: "Car", u: "Mashina"}, {e: "Bus", u: "Avtobus"}, {e: "Plane", u: "Samolyot"}, {e: "Train", u: "Poyezd"},
+                {e: "Bicycle", u: "Velosiped"}, {e: "Ship", u: "Kema"}, {e: "Truck", u: "Yuk mashinasi"}, {e: "Taxi", u: "Taksi"},
+                {e: "Subway", u: "Metro"}, {e: "Motorcycle", u: "Mototsikl"}, {e: "Airport", u: "Aeroport"}, {e: "Ticket", u: "Chipta"}
+            ]
+        },
+        {
+            title: "👕 Kiyim-kechak (Clothes)",
+            words: [
+                {e: "Shirt", u: "Ko'ylak"}, {e: "T-shirt", u: "Futbolka"}, {e: "Pants", u: "Shim"}, {e: "Dress", u: "Ko'ylak (ayollar)"},
+                {e: "Skirt", u: "Yubka"}, {e: "Jacket", u: "Kurtka/Pidjak"}, {e: "Shoes", u: "Oyoq kiyim"}, {e: "Hat", u: "Shlyapa/Kepka"},
+                {e: "Socks", u: "Paypoq"}, {e: "Coat", u: "Palto"}, {e: "Gloves", u: "Qo'lqop"}, {e: "Belt", u: "Kamar"}
+            ]
+        },
+        {
+            title: "🧍 Tana A'zolari (Body Parts)",
+            words: [
+                {e: "Head", u: "Bosh"}, {e: "Face", u: "Yuz"}, {e: "Eye", u: "Ko'z"}, {e: "Ear", u: "Quloq"},
+                {e: "Nose", u: "Burun"}, {e: "Mouth", u: "Og'iz"}, {e: "Hand", u: "Qo'l"}, {e: "Leg", u: "Oyoq"},
+                {e: "Finger", u: "Barmoq"}, {e: "Hair", u: "Soch"}, {e: "Shoulder", u: "Yelka"}, {e: "Knee", u: "Tizza"}
+            ]
+        },
+        {
+            title: "🌦 Tabiat Hodisalari (Nature)",
+            words: [
+                {e: "Rain", u: "Yomg'ir"}, {e: "Snow", u: "Qor"}, {e: "Wind", u: "Shamol"}, {e: "Thunder", u: "Momaqaldiroq"},
+                {e: "Lightning", u: "Chaqmoq"}, {e: "Sun", u: "Quyosh"}, {e: "Cloud", u: "Bulut"}, {e: "Sky", u: "Osmon"},
+                {e: "River", u: "Daryo"}, {e: "Lake", u: "Ko'l"}, {e: "Sea", u: "Dengiz"}, {e: "Ocean", u: "Okean"}
+            ]
+        },
+        {
+            title: "🛋 Uy jihozlari (Home Items)",
+            words: [
+                {e: "Bed", u: "Karavot"}, {e: "Sofa", u: "Divan"}, {e: "Curtain", u: "Parda"}, {e: "Mirror", u: "Ko'zgu"},
+                {e: "Lamp", u: "Lampa"}, {e: "Cupboard", u: "Shkaf"}, {e: "Carpet", u: "Gilam"}, {e: "Clock", u: "Soat"},
+                {e: "Key", u: "Kalit"}, {e: "Spoon", u: "Qoshiq"}, {e: "Fork", u: "Vilka"}, {e: "Plate", u: "Tovoq"}
+            ]
+        },
+        {
+            title: "🦁 Hayvonlar Dunyosi",
+            words: [
+                {e: "Lion", u: "Sher"}, {e: "Tiger", u: "Yo'lbars"}, {e: "Wolf", u: "Bo'ri"}, {e: "Bear", u: "Ayiq"},
+                {e: "Rabbit", u: "Quyon"}, {e: "Monkey", u: "Maymun"}, {e: "Elephant", u: "Fil"}, {e: "Snake", u: "Ilon"}
+            ]
+        }
+    ];
+
+    const mainContent = document.getElementById('mainContent');
+
+    function render(filterText = "") {
+        mainContent.innerHTML = "";
+        let foundAny = false;
+        library.forEach(cat => {
+            const filteredWords = cat.words.filter(w => w.e.toLowerCase().includes(filterText) || w.u.toLowerCase().includes(filterText));
+            if (filteredWords.length > 0) {
+                foundAny = true;
+                const section = document.createElement('div');
+                section.className = 'category-section';
+                section.innerHTML = `<div class="category-title">${cat.title}</div><div class="grid">${filteredWords.map(w => `<div class="word-card"><div class="info"><span class="en">${w.e}</span><span class="uz">${w.u}</span></div><button class="btn-audio" onclick="play('${w.e}')">🔊</button></div>`).join('')}</div>`;
+                mainContent.appendChild(section);
+            }
+        });
+        document.getElementById('noResult').style.display = foundAny ? "none" : "block";
+    }
+
+    function filterAll() { render(document.getElementById('search').value.toLowerCase().trim()); }
+    function play(txt) { window.speechSynthesis.cancel(); const msg = new SpeechSynthesisUtterance(txt); msg.lang = 'en-US'; msg.rate = 0.8; window.speechSynthesis.speak(msg); }
+    window.onload = () => render();
+</script>
+</body>
+</html>

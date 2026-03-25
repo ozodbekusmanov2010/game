@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Real Professional Guitar</title>
+    <style>
+        body { margin: 0; background: #0a0a0a; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; touch-action: none; }
+        
+        .guitar { position: relative; width: 90vw; height: 400px; display: flex; align-items: center; }
+
+        /* Gitara korpusi - Realistik yog'och teksturasi */
+        .body-shape {
+            position: absolute; right: 0; width: 450px; height: 380px;
+            background: radial-gradient(circle, #b45309 0%, #451a03 70%, #1e1b4b 100%);
+            border-radius: 45% 55% 55% 45% / 50%;
+            border: 4px solid #000; box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            z-index: 1;
+        }
+
+        /* Dasta (Neck) */
+        .neck {
+            position: absolute; left: 0; width: 65%; height: 80px;
+            background: linear-gradient(to bottom, #2d1a10, #452a1a, #2d1a10);
+            border: 1px solid #000; z-index: 2; display: flex;
+        }
+        .fret { flex: 1; border-right: 3px solid #94a3b8; height: 100%; position: relative; }
+        .fret::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; background: #94a3b8; border-radius: 50%; opacity: 0.6; }
+
+        /* Torlar (Strings) */
+        .strings-container { position: absolute; width: 100%; height: 120px; display: flex; flex-direction: column; justify-content: space-between; z-index: 10; }
+        
+        .string-row { width: 100%; height: 15px; cursor: pointer; display: flex; align-items: center; }
+        .string { width: 100%; height: 2px; background: linear-gradient(to bottom, #e2e8f0, #94a3b8, #cbd5e1); box-shadow: 0 2px 4px rgba(0,0,0,0.5); transition: 0.1s; }
+        
+        /* Tor qalinligi */
+        .s1 { height: 1px; opacity: 0.8; }
+        .s6 { height: 4px; opacity: 1; }
+
+        .active-string { background: #fff !important; transform: scaleY(2.5); box-shadow: 0 0 15px #fbbf24 !important; }
+
+        .bridge { position: absolute; right: 80px; width: 40px; height: 140px; background: #475569; border-radius: 5px; z-index: 5; border: 2px solid #1e293b; }
+        .label { position: fixed; top: 20px; color: #fbbf24; font-weight: bold; font-size: 20px; text-shadow: 0 0 10px #000; }
+    </style>
+</head>
+<body>
+
+    <div class="label">HAQIQIY GITARA 🎸 (TORDAGI BARMOQNI SURING)</div>
+
+    <div class="guitar">
+        <div class="neck">
+            <div class="fret"></div><div class="fret"></div><div class="fret"></div><div class="fret"></div><div class="fret"></div><div class="fret"></div><div class="fret"></div>
+        </div>
+        <div class="body-shape"></div>
+        <div class="bridge"></div>
+
+        <div class="strings-container" id="strings">
+            <div class="string-row" data-note="329.63"><div class="string s1"></div></div>
+            <div class="string-row" data-note="246.94"><div class="string"></div></div>
+            <div class="string-row" data-note="196.00"><div class="string"></div></div>
+            <div class="string-row" data-note="146.83"><div class="string"></div></div>
+            <div class="string-row" data-note="110.00"><div class="string"></div></div>
+            <div class="string-row" data-note="82.41"><div class="string s6"></div></div>
+        </div>
+    </div>
+
+<script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function createGuitarSound(freq) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        
+        // Karplus-Strong algoritmi - Haqiqiy tor tebranishi (Physical Modeling)
+        const duration = 2.0;
+        const sampleRate = audioCtx.sampleRate;
+        const bufferSize = sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, sampleRate);
+        const data = buffer.getChannelData(0);
+        const period = Math.floor(sampleRate / freq);
+        
+        // Simni urish momenti (Shovqin)
+        for (let i = 0; i < period; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        
+        // Tebranishni yumshatish (Yog'och aks-sadosi)
+        for (let i = period; i < bufferSize; i++) {
+            data[i] = (data[i - period] + data[i - period + 1]) * 0.495;
+        }
+
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        const gain = audioCtx.createGain();
+        
+        // Sening 80% buyrug'ing bo'yicha
+        gain.gain.setValueAtTime(0.8, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+        // Bi-quad filter - metallikni kamaytirib yumshoqroq qilish uchun
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 2500;
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start();
+    }
+
+    const strings = document.querySelectorAll('.string-row');
+    strings.forEach(row => {
+        const play = (e) => {
+            e.preventDefault();
+            const freq = parseFloat(row.dataset.note);
+            createGuitarSound(freq);
+            
+            const s = row.querySelector('.string');
+            s.classList.add('active-string');
+            setTimeout(() => s.classList.remove('active-string'), 150);
+        };
+        
+        row.addEventListener('touchstart', play);
+        row.addEventListener('mouseover', (e) => {
+            if(e.buttons === 1) play(e); // Mouse bosilgan holda ustidan o'tsa
+        });
+        row.addEventListener('mousedown', play);
+    });
+</script>
+</body>
+</html>

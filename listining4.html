@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expert English | Level 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --pro-blue: #0f172a; --neon: #f59e0b; --text: #f8fafc; --card-bg: #1e293b; }
+        body { font-family: 'Outfit', sans-serif; background: var(--pro-blue); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; overflow-x: hidden; }
+        
+        .pro-card { background: #020617; border-radius: 40px; padding: 45px; width: 95%; max-width: 650px; box-shadow: 0 25px 50px rgba(0,0,0,0.7); text-align: center; border: 1px solid #1e293b; position: relative; }
+        .pro-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        
+        .badge { background: #1e293b; color: var(--neon); padding: 8px 20px; border-radius: 50px; font-size: 12px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; display: inline-block; border: 1px solid rgba(245, 158, 11, 0.3); }
+        h1 { font-size: 26px; margin-bottom: 30px; letter-spacing: -1px; color: var(--text); }
+
+        .btn-speak { background: var(--neon); color: var(--pro-blue); border: none; width: 90px; height: 90px; border-radius: 50%; font-size: 35px; cursor: pointer; transition: 0.4s; margin-bottom: 30px; box-shadow: 0 0 30px rgba(245, 158, 11, 0.3); }
+        .btn-speak:hover { transform: translateY(-5px) rotate(5deg); box-shadow: 0 0 50px rgba(245, 158, 11, 0.5); }
+
+        .input-advanced { width: 100%; background: #1e293b; border: 2px solid #334155; border-radius: 20px; padding: 22px; color: white; font-size: 18px; text-align: center; outline: none; transition: 0.3s; margin-bottom: 20px; box-sizing: border-box; }
+        .input-advanced:focus { border-color: var(--neon); box-shadow: 0 0 15px rgba(245, 158, 11, 0.2); background: #0f172a; }
+
+        .btn-verify { background: white; color: var(--pro-blue); border: none; padding: 20px; border-radius: 20px; font-size: 18px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-verify:hover { background: var(--neon); color: white; transform: scale(1.02); }
+        
+        #status-msg { margin-top: 25px; font-size: 18px; font-weight: 500; min-height: 28px; transition: 0.3s; }
+
+        .stats-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; border-top: 1px solid #1e293b; padding-top: 25px; color: #64748b; font-size: 14px; }
+        .p-bar-bg { width: 120px; height: 8px; background: #1e293b; border-radius: 10px; overflow: hidden; }
+        .p-bar-fill { height: 100%; background: var(--neon); width: 0%; transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body>
+
+<div class="pro-card">
+    <div class="badge">IELTS Expert Level</div>
+    <h1>Academic Dictation Challenge</h1>
+
+    <button class="btn-speak" onclick="listenAI()">🔊</button>
+    
+    <input type="text" id="answerInp" class="input-advanced" placeholder="Gapni to'liq va aniq yozing..." autocomplete="off">
+
+    <button class="btn-verify" onclick="check()">TEKSHIRISH</button>
+
+    <div id="status-msg"></div>
+
+    <div class="stats-footer">
+        <div>Progress: <span id="qIdx">1</span>/50</div>
+        <div class="p-bar-bg"><div id="pFill" class="p-bar-fill"></div></div>
+    </div>
+</div>
+
+<script>
+    const sentences = [
+        "Knowledge is the most powerful weapon", "Education is the foundation of our future",
+        "The environment needs our urgent protection", "Technology is transforming the global economy",
+        "Success requires discipline and hard work", "Believe in yourself and your abilities",
+        "Opportunities are everywhere if you look", "Critical thinking is essential for students",
+        "Diversity makes our world more interesting", "Innovation drives progress in every field",
+        "Practice is the key to mastering English", "Honesty is the most respected quality",
+        "Climate change is a significant global issue", "Communication skills are vital for success",
+        "Reading books expands your imagination", "Healthy habits lead to a better life",
+        "Patience is a virtue in every situation", "Stay focused on your long term goals",
+        "Hard work pays off in the end", "Every challenge is a chance to grow",
+        "Learning a language opens new doors", "Kindness is a language everyone understands",
+        "Success is not final failure is not fatal", "The only limit is your imagination",
+        "Experience is the best teacher in life", "Invest in your education and future",
+        "A journey of a thousand miles begins now", "Consistency is more important than speed",
+        "Always strive for excellence in your work", "Small actions can make a big difference",
+        "Change is the only constant in life", "Leadership is about taking responsibility",
+        "Respect is earned not simply given", "Stay positive even in difficult times",
+        "Knowledge grows when it is shared", "Curiosity is the engine of achievement",
+        "Simplicity is the ultimate sophistication", "The best way to predict future is to create it",
+        "Your only limit is your own mind", "Great things never come from comfort zones",
+        "Motivation gets you started habit keeps you going", "Action is the foundational key to success",
+        "Everything you have ever wanted is outside", "Do what you can with what you have",
+        "It always seems impossible until it is done", "The secret of getting ahead is starting",
+        "Don't wait for opportunity create it yourself", "Difficult roads lead to beautiful destinations",
+        "Work hard in silence let success be your noise", "The expert in anything was once a beginner"
+    ];
+
+    let currentQ = 0;
+
+    function listenAI() {
+        window.speechSynthesis.cancel();
+        const speech = new SpeechSynthesisUtterance(sentences[currentQ]);
+        speech.lang = 'en-US';
+        speech.rate = 0.82; // Professional va aniq talaffuz
+        speech.pitch = 1;
+        window.speechSynthesis.speak(speech);
+    }
+
+    function check() {
+        const userVal = document.getElementById('answerInp').value.trim().toLowerCase().replace(/[.?!,]/g,"");
+        const realVal = sentences[currentQ].toLowerCase().replace(/[.?!,]/g,"");
+        const msg = document.getElementById('status-msg');
+
+        if (userVal === realVal) {
+            msg.innerHTML = "<span style='color:var(--neon)'>Excellent! Step " + (currentQ + 1) + " complete ✅</span>";
+            setTimeout(nextQ, 1200);
+        } else {
+            msg.innerHTML = "<span style='color:#fb7185'>Incorrect. Listen carefully again 🔄</span>";
+            listenAI();
+        }
+    }
+
+    function nextQ() {
+        if (currentQ < sentences.length - 1) {
+            currentQ++;
+            document.getElementById('answerInp').value = "";
+            document.getElementById('status-msg').innerText = "";
+            document.getElementById('qIdx').innerText = currentQ + 1;
+            document.getElementById('pFill').style.width = ((currentQ / sentences.length) * 100) + "%";
+            listenAI();
+        } else {
+            document.querySelector('.pro-card').innerHTML = "<h1 style='color:var(--neon)'>CONGRATULATIONS! 🎓</h1><p>You have mastered the Expert Level.</p><button class='btn-verify' onclick='location.reload()'>Restart Journey</button>";
+        }
+    }
+
+    // Enter tugmasini qo'shish
+    document.getElementById('answerInp').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') check();
+    });
+
+    window.onload = () => { setTimeout(listenAI, 1000); };
+</script>
+</body>
+</html>
